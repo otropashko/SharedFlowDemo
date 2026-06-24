@@ -14,6 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sharedflowdemo.ui.theme.SharedFlowDemoTheme
 import kotlinx.coroutines.flow.SharedFlow
@@ -24,7 +27,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             SharedFlowDemoTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    // Получаем ViewModel через viewModel()
                     val viewModel: DemoViewModel = viewModel()
                     ScreenSetup(viewModel = viewModel)
                 }
@@ -49,13 +51,15 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     sharedFlow: SharedFlow<Int>
 ) {
-    // Список для хранения получаемых значений
     val messages = remember { mutableStateListOf<Int>() }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Запускаем сбор данных при первой композиции
     LaunchedEffect(key1 = Unit) {
-        sharedFlow.collect { value ->
-            messages.add(value)
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            sharedFlow.collect { value ->
+                println("Collecting $value")
+                messages.add(value)
+            }
         }
     }
 
@@ -70,8 +74,7 @@ fun MainScreen(
     }
 }
 
-// Предпросмотр не работает с SharedFlow (LiveData/Flow не поддерживаются в Preview)
-// Поэтому мы удаляем GreetingPreview или комментируем его.
-// @Preview(showBackground = true)
+// Предпросмотр не работает, можно удалить или закомментировать
+// @Preview
 // @Composable
-// fun GreetingPreview() { ... }
+// fun PreviewMainScreen() { ... }
