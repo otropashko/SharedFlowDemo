@@ -10,20 +10,18 @@ import kotlinx.coroutines.launch
 
 class DemoViewModel : ViewModel() {
 
-    // 1. Создаём MutableSharedFlow (приватный)
     private val _sharedFlow = MutableSharedFlow<Int>()
-    // 2. Экспонируем неизменяемый SharedFlow
     val sharedFlow: SharedFlow<Int> = _sharedFlow.asSharedFlow()
 
     init {
-        // Запускаем генерацию значений при создании ViewModel
         sharedFlowInit()
     }
 
     private fun sharedFlowInit() {
         viewModelScope.launch {
             for (i in 1..1000) {
-                delay(2000)      // каждые 2 секунды
+                delay(2000)
+                println("Emitting $i")
                 _sharedFlow.emit(i)
             }
         }
